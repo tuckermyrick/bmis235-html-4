@@ -1,7 +1,7 @@
 # BMIS 235 · HTML-4 · Link Lab
 
 **By:** Tucker Myrick (gmyrick)
-**Live site:** TODO: paste your `.pages.dev` link once Cloudflare is connected
+**Live site:** https://bmis235-html-4.gtamyrick.workers.dev (Cloudflare, deployed from this repo)
 
 Instructions: https://gu-27.github.io/html-module/html-4.html
 
