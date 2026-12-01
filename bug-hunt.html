@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<!--
+  Author: Tucker Myrick
+  GU username: gmyrick
+  Course: BMIS 235 - HTML-4 (Path 2: Full build)
+  Tool 2: Bug Hunt
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Tucker Myrick">
+<title>Bug Hunt</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav>
+    <a href="index.html">Home</a>
+    <a href="path-drill.html">Path Drill</a>
+    <a href="bug-hunt.html" aria-current="page">Bug Hunt</a>
+</nav>
+
+<main>
+<h1>Bug Hunt</h1>
+<p class="lede">Each snippet is either fine or broken in one specific way. Pick what actually happens.</p>
+
+<div class="scorebar" aria-live="polite">
+    <span>Question <strong id="num">1</strong> of <strong id="count">0</strong></span>
+    <span>Score: <strong id="score">0</strong></span>
+    <span class="spacer"></span>
+    <button class="btn ghost" type="button" id="restartBtn">Start over</button>
+</div>
+
+<section class="card" id="quiz">
+    <p id="setup" style="margin-top:0"></p>
+    <pre id="code"></pre>
+    <p style="font-weight:bold;margin-bottom:0">What happens?</p>
+    <div id="choices" class="choices"></div>
+    <div id="feedback" aria-live="polite"></div>
+    <div style="margin-top:14px">
+        <button class="btn" type="button" id="nextBtn" hidden>Next &rarr;</button>
+    </div>
+</section>
+
+<section class="card" id="done" hidden>
+    <h2 style="margin-top:0">Done</h2>
+    <p id="final"></p>
+    <div id="missedList"></div>
+    <button class="btn" type="button" id="againBtn">Go again (new order)</button>
+    <button class="btn ghost" type="button" id="missedBtn" hidden>Redo only the ones I missed</button>
+</section>
+</main>
+
+<footer>Built by Tucker Myrick &middot; BMIS 235</footer>
+
+<script>
+/* ---------------------------------------------------------------------
+   The questions. "answer" is the index of the right choice.
+   Every explanation was checked against the HTML-3 lesson.
+   --------------------------------------------------------------------- */
+var QUESTIONS = [
+    {
+        setup: "On <code>index.html</code>, linking to Gonzaga's site.",
+        code: '<a href="www.gonzaga.edu">Gonzaga</a>',
+        choices: [
+            "It works and opens gonzaga.edu",
+            "The browser looks for a file named www.gonzaga.edu in my own site folder, so it's a broken link",
+            "It opens gonzaga.edu, but in a new tab"
+        ],
+        answer: 1,
+        why: "Without <code>https://</code> the browser treats the href as a relative path. Links to other sites need the full address: <code>https://www.gonzaga.edu</code>."
+    },
+    {
+        setup: "On <code>index.html</code>, a menu link.",
+        code: '<a src="wind.html">Wind</a>',
+        choices: [
+            "It works, src and href mean the same thing",
+            "The text shows, but it isn't a clickable link",
+            "The browser shows an error message on the page"
+        ],
+        answer: 1,
+        why: "Links use <code>href</code>. <code>src</code> is for things the page pulls in, like <code>&lt;img&gt;</code>. Without an <code>href</code>, an <code>&lt;a&gt;</code> isn't a link. Browsers don't show error messages for HTML mistakes; they just do their best."
+    },
+    {
+        setup: "The image file in the folder is named <code>img/wind.png</code> (all lowercase).",
+        code: '<img src="img/Wind.png" alt="Wind">',
+        choices: [
+            "It works everywhere; file names ignore capital letters",
+            "It may work when I open the file on my Mac, but the image breaks once it's on GitHub Pages or Cloudflare",
+            "It never works anywhere"
+        ],
+        answer: 1,
+        why: "Macs usually ignore case in file names, so it looks fine locally. Web servers don't: <code>Wind.png</code> and <code>wind.png</code> are different files. Match the case exactly."
+    },
+    {
+        setup: "The page is <code>pages/about.html</code>. The home page is <code>index.html</code> in the top folder.",
+        code: '<a href="index.html">Home</a>',
+        choices: [
+            "It goes to the home page",
+            "It looks for pages/index.html, which doesn't exist",
+            "It goes to the home page because index.html is special"
+        ],
+        answer: 1,
+        why: "Relative paths start from the folder the page is in. From <code>pages/</code>, you climb out first: <code>../index.html</code>."
+    },
+    {
+        setup: "The stylesheet in the folder is named <code>styles.css</code>.",
+        code: '<link rel="stylesheet" href="style.css">',
+        choices: [
+            "The page loads but has no styling at all",
+            "The page won't load",
+            "It works; the browser finds the closest name"
+        ],
+        answer: 0,
+        why: "The browser asks for <code>style.css</code>, doesn't find it, and quietly skips it. The HTML still shows, just unstyled. One missing letter, and none of your brand shows up."
+    },
+    {
+        setup: "On <code>index.html</code>, an email link.",
+        code: '<a href="mailto:gmyrick@zagmail.gonzaga.edu">Email me</a>',
+        choices: [
+            "It works: clicking opens a new email to that address",
+            "It's broken; it needs https:// in front",
+            "It's broken; mailto needs two slashes like mailto://"
+        ],
+        answer: 0,
+        why: "<code>mailto:</code> followed directly by the address is the right form. No slashes, no https."
+    },
+    {
+        setup: "On <code>index.html</code>, linking out to Gonzaga.",
+        code: '<a href="https://www.gonzaga.edu" target="_blank">Gonzaga</a>',
+        choices: [
+            "It's broken; target isn't a real attribute",
+            "It works and opens Gonzaga in a new tab",
+            "It works but replaces my page in the same tab"
+        ],
+        answer: 1,
+        why: "<code>target=\"_blank\"</code> opens the link in a new tab or window. Leave it off and the link opens in the same tab."
+    },
+    {
+        setup: "A menu link.",
+        code: '<a href="steel.html>Steel</a>\n<a href="wind.html">Wind</a>',
+        choices: [
+            "Both links work; browsers fix missing quotes",
+            "Only the closing quote is missing, so it just looks a little off",
+            "The missing quote makes the browser swallow everything up to the next quote into the href, so the menu comes out wrong"
+        ],
+        answer: 2,
+        why: "An attribute value runs from one <code>\"</code> to the next <code>\"</code>. Without the closing quote after <code>steel.html</code>, the browser keeps reading into the next tag. Quotes always come in pairs."
+    },
+    {
+        setup: "A link from <code>index.html</code>, typed while testing on Tucker's laptop.",
+        code: '<a href="/Users/tucker/Desktop/site/solar.html">Solar</a>',
+        choices: [
+            "It works for everyone, because the file really is there",
+            "It works only on Tucker's laptop; for visitors the link is broken",
+            "It works once it's uploaded to GitHub"
+        ],
+        answer: 1,
+        why: "That's a path on one computer. Visitors don't have Tucker's Desktop. Use a path relative to the page: <code>solar.html</code>."
+    },
+    {
+        setup: "A menu where each link is an image.",
+        code: '<a href="solar.html"><img src="img/solar.png"></a>',
+        choices: [
+            "It's fine; alt is only needed on regular images",
+            "The link works, but with no alt text a screen reader has nothing to call it, and if the image fails there's no text to click",
+            "The link won't work without alt"
+        ],
+        answer: 1,
+        why: "When an image is the only thing inside a link, its <code>alt</code> becomes the link's name. Without it the link still works, but it's unlabeled. Add <code>alt=\"Solar\"</code>."
+    },
+    {
+        setup: "Linking a project site at <code>tuckermyrick.github.io/bmis235-html-3/</code>.",
+        code: '<img src="/img/home.png" alt="Home">',
+        choices: [
+            "It loads bmis235-html-3/img/home.png",
+            "It loads tuckermyrick.github.io/img/home.png, outside the project folder, so the image breaks",
+            "The leading slash is ignored"
+        ],
+        answer: 1,
+        why: "A path that starts with <code>/</code> starts at the top of the domain, not your project folder. Drop the slash: <code>img/home.png</code>."
+    },
+    {
+        setup: "On <code>index.html</code>, a link to Steel. Is anything wrong?",
+        code: '<a href="steel.html">Steel</a>',
+        choices: [
+            "Nothing; it's a working link to steel.html in the same folder",
+            "It needs ./ in front to work",
+            "It needs the full https:// address to work"
+        ],
+        answer: 0,
+        why: "A plain file name means \"in the same folder as this page.\" <code>./steel.html</code> also works and means the same thing, but you don't need it."
+    },
+    {
+        setup: "The site has an image at <code>img/steel.png</code>. The page is <code>index.html</code>.",
+        code: '<img href="img/steel.png" alt="Steel">',
+        choices: [
+            "The image shows",
+            "No image shows, because img needs src, not href",
+            "The image shows and is also a link"
+        ],
+        answer: 1,
+        why: "<code>&lt;img&gt;</code> loads its file from <code>src</code>. <code>href</code> is for links (<code>&lt;a&gt;</code>) and stylesheets (<code>&lt;link&gt;</code>)."
+    },
+    {
+        setup: "On <code>index.html</code>, a link followed by a paragraph.",
+        code: '<a href="steel.html">Steel\n<p>Steel is the most recycled material in the world.</p>',
+        choices: [
+            "Only the word Steel is a link",
+            "The link never ends, so the whole paragraph after it becomes part of the link too",
+            "Nothing shows up"
+        ],
+        answer: 1,
+        why: "Without <code>&lt;/a&gt;</code>, the browser doesn't know where the link stops, so the content after it gets pulled into the link. Close every <code>&lt;a&gt;</code> you open."
+    }
+];
+
+var order = [], pos = 0, score = 0, missed = [];
+
+function $(id) { return document.getElementById(id); }
+
+function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+}
+
+function start(indexes) {
+    order = shuffle(indexes);
+    pos = 0; score = 0; missed = [];
+    $("quiz").hidden = false;
+    $("done").hidden = true;
+    show();
+}
+
+function show() {
+    var q = QUESTIONS[order[pos]];
+    $("num").textContent = pos + 1;
+    $("count").textContent = order.length;
+    $("score").textContent = score;
+    $("setup").innerHTML = q.setup;
+    $("code").textContent = q.code;
+    $("feedback").innerHTML = "";
+    $("nextBtn").hidden = true;
+
+    /* shuffle the choices too, so position isn't a clue */
+    var box = $("choices");
+    box.innerHTML = "";
+    shuffle(q.choices.map(function (_, i) { return i; })).forEach(function (ci) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "choice";
+        b.textContent = q.choices[ci];
+        b.dataset.index = ci;
+        b.addEventListener("click", function () { choose(ci); });
+        box.appendChild(b);
+    });
+}
+
+function choose(ci) {
+    var q = QUESTIONS[order[pos]];
+    var right = ci === q.answer;
+    if (right) { score++; } else { missed.push(order[pos]); }
+    Array.prototype.forEach.call($("choices").children, function (b) {
+        b.disabled = true;
+        var i = Number(b.dataset.index);
+        if (i === q.answer) b.classList.add("right");
+        else if (i === ci) b.classList.add("wrong");
+    });
+    $("feedback").innerHTML = "<div class='feedback " + (right ? "good" : "bad") + "'><strong>" +
+        (right ? "Right." : "Not quite.") + "</strong><p>" + q.why + "</p></div>";
+    $("score").textContent = score;
+    $("nextBtn").textContent = pos + 1 < order.length ? "Next →" : "See results";
+    $("nextBtn").hidden = false;
+    $("nextBtn").focus();
+}
+
+function finish() {
+    $("quiz").hidden = true;
+    $("done").hidden = false;
+    $("final").innerHTML = "You got <strong>" + score + " of " + order.length + "</strong>.";
+    if (missed.length) {
+        $("missedList").innerHTML = "<p>Review these:</p><ul>" + missed.map(function (i) {
+            return "<li><code>" + QUESTIONS[i].code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, " ") + "</code></li>";
+        }).join("") + "</ul>";
+        $("missedBtn").hidden = false;
+    } else {
+        $("missedList").innerHTML = "<p>Clean sweep.</p>";
+        $("missedBtn").hidden = true;
+    }
+    try {
+        var best = Number(localStorage.getItem("bugHuntBest")) || 0;
+        if (order.length === QUESTIONS.length && score > best) localStorage.setItem("bugHuntBest", score);
+    } catch (e) {}
+}
+
+$("nextBtn").addEventListener("click", function () {
+    pos++;
+    if (pos < order.length) show(); else finish();
+});
+$("restartBtn").addEventListener("click", function () { start(QUESTIONS.map(function (_, i) { return i; })); });
+$("againBtn").addEventListener("click", function () { start(QUESTIONS.map(function (_, i) { return i; })); });
+$("missedBtn").addEventListener("click", function () { start(missed.slice()); });
+
+start(QUESTIONS.map(function (_, i) { return i; }));
+</script>
+</body>
+</html>

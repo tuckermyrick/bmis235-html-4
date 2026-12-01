@@ -1,75 +1,241 @@
 /* =====================================================================
-   styles.css  ·  YOUR BRAND
-   ---------------------------------------------------------------------
-   This one file is your brand guide. Every page that links to it gets
-   the same font, the same colors and the same spacing.
-   Change a color here once, and every page changes.
-
-   Use the same font and colors you picked for your Excel menu images,
-   so the menu and the pages look like one brand.
+   styles.css · one file that styles every page of the site
+   Brand colors carried over from my HTML-3 site: navy + gold.
    ===================================================================== */
+
+:root {
+    --navy: #002060;
+    --ink: #001030;
+    --muted: #5a6785;
+    --gold: #f2b705;
+    --paper: #ffffff;
+    --soft: #f3f5fa;
+    --line: #d6dbe8;
+    --good: #1b7a3d;
+    --good-bg: #e6f4ea;
+    --bad: #b3261e;
+    --bad-bg: #fbe9e7;
+    --code-bg: #0f1a36;
+    --code-ink: #e8ecf7;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --navy: #8fb0ff;
+        --ink: #e6eaf5;
+        --muted: #a3adc6;
+        --paper: #0b1226;
+        --soft: #141d38;
+        --line: #2a3558;
+        --good: #6fd08f;
+        --good-bg: #12301f;
+        --bad: #ff8a80;
+        --bad-bg: #3a1614;
+        --code-bg: #060b1a;
+    }
+}
+
+* { box-sizing: border-box; }
 
 body {
     font-family: Arial, Helvetica, sans-serif;
-    background-color: #ffffff;
-    color: #001030;
+    background-color: var(--paper);
+    color: var(--ink);
     margin: 0;
-    padding: 0 20px 40px 20px;
-}
-
-/* the menu at the top of every page */
-nav {
-    background-color: #002060;
-    padding: 14px;
-    text-align: center;
-}
-
-/* every image inside the menu is forced to the same height.
-   If your images still look different sizes, their WIDTHS are
-   different: go back to Excel and make every cell the same size. */
-nav img {
-    height: 50px;
-    margin: 4px;
-    vertical-align: middle;
-}
-
-/* no underline or border around the image links */
-nav a {
-    text-decoration: none;
-}
-
-h1 {
-    color: #002060;
-    text-align: center;
-    font-size: 40px;
-}
-
-p {
-    max-width: 600px;
-    margin: 20px auto;
-    font-size: 18px;
     line-height: 1.5;
 }
+
+/* ---------- menu ---------- */
+nav {
+    background-color: #002060;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+}
+nav a {
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 8px 14px;
+    border-radius: 8px;
+}
+nav a:hover { background-color: rgba(255, 255, 255, 0.15); }
+nav a[aria-current="page"] { background-color: #f2b705; color: #001030; }
+
+main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+}
+
+h1 { color: var(--navy); font-size: 34px; margin: 12px 0 4px; }
+h2 { color: var(--navy); font-size: 24px; margin: 36px 0 8px; }
+.lede { color: var(--muted); font-size: 18px; margin-top: 0; }
+
+a { color: var(--navy); font-weight: bold; }
+
+code, pre {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 15px;
+}
+p code, li code {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    padding: 1px 5px;
+    border-radius: 4px;
+}
+pre {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    padding: 14px 16px;
+    border-radius: 10px;
+    overflow-x: auto;
+    margin: 12px 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* ---------- home page ---------- */
+.problem {
+    border-left: 6px solid var(--gold);
+    background: var(--soft);
+    padding: 16px 20px;
+    border-radius: 0 10px 10px 0;
+}
+.problem dt { font-weight: bold; color: var(--navy); margin-top: 10px; }
+.problem dt:first-child { margin-top: 0; }
+.problem dd { margin: 2px 0 0; }
+
+.todo {
+    background: #fff6d6;
+    color: #5c4300;
+    border: 2px dashed #d9a400;
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-style: italic;
+}
+@media (prefers-color-scheme: dark) {
+    .todo { background: #3a2f0a; color: #ffe08a; border-color: #a07c00; }
+}
+
+.tools { display: grid; gap: 14px; padding: 0; list-style: none; }
+.tools li {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+}
+.tools a { font-size: 20px; }
+.tools p { margin: 6px 0 0; }
 
 footer {
     text-align: center;
     font-size: 14px;
-    color: #5a6785;
-    margin-top: 40px;
+    color: var(--muted);
+    padding: 24px 16px 40px;
 }
 
-/* NEW STYLE 1: rounded corners on the menu bar */
-nav {
-    border-radius: 12px;
+/* ---------- shared drill pieces ---------- */
+.scorebar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    align-items: center;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 16px 0;
+    font-size: 15px;
+}
+.scorebar strong { color: var(--navy); }
+.scorebar .spacer { flex: 1; }
+
+.card {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+    margin: 16px 0;
 }
 
-/* NEW STYLE 2: a menu button fades a little when the mouse is over it */
-nav a:hover img {
-    opacity: 0.7;
+.btn {
+    font: inherit;
+    font-weight: bold;
+    border: 2px solid #002060;
+    background: #002060;
+    color: #ffffff;
+    padding: 9px 16px;
+    border-radius: 8px;
+    cursor: pointer;
 }
+.btn:hover { filter: brightness(1.15); }
+.btn.ghost { background: transparent; color: var(--navy); border-color: var(--navy); }
+.btn:disabled { opacity: 0.45; cursor: default; filter: none; }
 
-/* NEW STYLE 3: links in the text use the brand navy instead of default blue */
-p a {
-    color: #002060;
+.feedback {
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-top: 14px;
+}
+.feedback.good { background: var(--good-bg); color: var(--good); }
+.feedback.bad { background: var(--bad-bg); color: var(--bad); }
+.feedback p { margin: 6px 0 0; color: var(--ink); }
+.feedback strong { display: block; }
+
+/* folder tree */
+.tree {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 15px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    line-height: 1.75;
+    overflow-x: auto;
+}
+.tree .row { white-space: pre; }
+.tree .folder { color: var(--muted); }
+.tree .from, .tree .to {
+    padding: 1px 6px;
+    border-radius: 5px;
     font-weight: bold;
 }
+.tree .from { background: #002060; color: #ffffff; }
+.tree .to { background: #f2b705; color: #001030; }
+.tree .tag { font-size: 12px; font-family: Arial, sans-serif; margin-left: 6px; color: var(--muted); }
+
+.answer-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.answer-row input {
+    flex: 1 1 240px;
+    font: inherit;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    padding: 9px 12px;
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+}
+.answer-row input:focus { outline: none; border-color: var(--navy); }
+
+/* multiple choice */
+.choices { display: grid; gap: 8px; margin-top: 12px; }
+.choice {
+    font: inherit;
+    text-align: left;
+    padding: 11px 14px;
+    border: 2px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 10px;
+    cursor: pointer;
+}
+.choice:hover:not(:disabled) { border-color: var(--navy); }
+.choice:disabled { cursor: default; }
+.choice.right { border-color: var(--good); background: var(--good-bg); }
+.choice.wrong { border-color: var(--bad); background: var(--bad-bg); }
+
+.cheat summary { cursor: pointer; font-weight: bold; color: var(--navy); }
+.cheat table { border-collapse: collapse; width: 100%; margin-top: 10px; font-size: 15px; }
+.cheat td { border-top: 1px solid var(--line); padding: 7px 6px; vertical-align: top; }
+.cheat td:first-child { white-space: nowrap; }

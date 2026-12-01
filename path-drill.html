@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<!--
+  Author: Tucker Myrick
+  GU username: gmyrick
+  Course: BMIS 235 - HTML-4 (Path 2: Full build)
+  Tool 1: Path Drill
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Tucker Myrick">
+<title>Path Drill</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav>
+    <a href="index.html">Home</a>
+    <a href="path-drill.html" aria-current="page">Path Drill</a>
+    <a href="bug-hunt.html">Bug Hunt</a>
+</nav>
+
+<main>
+<h1>Path Drill</h1>
+<p class="lede">Type the path that gets from the <strong>navy</strong> page to the <strong>gold</strong> file.</p>
+
+<details class="cheat card">
+    <summary>Path rules (open if you're stuck)</summary>
+    <table>
+        <tr><td><code>wind.html</code></td><td>A file in the <em>same folder</em> as the page you're on.</td></tr>
+        <tr><td><code>img/wind.png</code></td><td>Go <em>down</em> into the <code>img</code> folder, then the file.</td></tr>
+        <tr><td><code>../index.html</code></td><td><code>..</code> means go <em>up</em> one folder. Use it once per level you climb.</td></tr>
+        <tr><td><code>../../css/styles.css</code></td><td>Up two folders, then down into <code>css</code>.</td></tr>
+        <tr><td><code>/img/wind.png</code></td><td>A leading <code>/</code> starts at the <em>domain's</em> root, not your site's folder. It breaks on GitHub Pages project sites like <code>tuckermyrick.github.io/bmis235-html-3/</code>, so stick with relative paths.</td></tr>
+        <tr><td>Case</td><td><code>Wind.png</code> and <code>wind.png</code> are different files on a web server, even if your Mac opens either one.</td></tr>
+    </table>
+</details>
+
+<div class="scorebar" aria-live="polite">
+    <span>Streak: <strong id="streak">0</strong></span>
+    <span>Best: <strong id="best">0</strong></span>
+    <span>Right: <strong id="right">0</strong> / <strong id="total">0</strong></span>
+    <span class="spacer"></span>
+    <label>Site:
+        <select id="siteSelect">
+            <option value="any">Mix them up</option>
+        </select>
+    </label>
+</div>
+
+<section class="card">
+    <div id="siteName" class="lede" style="font-size:15px;margin-bottom:8px"></div>
+    <div id="tree" class="tree" aria-label="Folder tree"></div>
+    <p id="prompt" style="font-size:18px;margin:14px 0 0"></p>
+    <pre id="codeLine"></pre>
+    <form id="form" class="answer-row" autocomplete="off">
+        <input id="answer" type="text" spellcheck="false" autocapitalize="off" aria-label="Your path" placeholder="type the path, e.g. ../img/logo.png">
+        <button class="btn" type="submit" id="checkBtn">Check</button>
+        <button class="btn ghost" type="button" id="showBtn">Show me</button>
+    </form>
+    <div id="feedback" aria-live="polite"></div>
+    <div style="margin-top:14px">
+        <button class="btn" type="button" id="nextBtn" hidden>Next &rarr;</button>
+    </div>
+</section>
+</main>
+
+<footer>Built by Tucker Myrick &middot; BMIS 235</footer>
+
+<script>
+/* ---------------------------------------------------------------------
+   The practice sites. Each is a list of every file, with its folder path.
+   --------------------------------------------------------------------- */
+var SITES = [
+    {
+        name: "My HTML-3 site (steel, wind, solar)",
+        files: ["index.html", "steel.html", "wind.html", "solar.html", "styles.css",
+                "img/home.png", "img/steel.png", "img/wind.png", "img/solar.png"]
+    },
+    {
+        name: "A club site with a pages folder",
+        files: ["index.html", "styles.css", "pages/about.html", "pages/events.html",
+                "pages/contact.html", "img/logo.png", "img/team/coach.jpg", "img/team/captain.jpg"]
+    },
+    {
+        name: "A blog with folders inside folders",
+        files: ["index.html", "css/styles.css", "media/logo.png", "blog/index.html",
+                "blog/archive.html", "blog/2026/first-post.html", "blog/2026/photos/beach.jpg",
+                "blog/2026/photos/hike.jpg"]
+    }
+];
+
+var state = { site: null, from: "", to: "", answered: false };
+var stats = { streak: 0, best: 0, right: 0, total: 0 };
+
+try {
+    var saved = JSON.parse(localStorage.getItem("pathDrillStats"));
+    if (saved && typeof saved.best === "number") { stats.best = saved.best; }
+} catch (e) { /* storage blocked: start fresh */ }
+
+function saveStats() {
+    try { localStorage.setItem("pathDrillStats", JSON.stringify({ best: stats.best })); } catch (e) {}
+}
+
+function $(id) { return document.getElementById(id); }
+
+function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function folderOf(path) {
+    var i = path.lastIndexOf("/");
+    return i === -1 ? "" : path.slice(0, i);
+}
+
+/* The shortest correct relative path from one file to another. */
+function relativePath(from, to) {
+    var a = folderOf(from) ? folderOf(from).split("/") : [];
+    var b = to.split("/");
+    var i = 0;
+    while (i < a.length && i < b.length - 1 && a[i] === b[i]) { i++; }
+    var ups = [];
+    for (var j = i; j < a.length; j++) { ups.push(".."); }
+    return ups.concat(b.slice(i)).join("/");
+}
+
+/* Plain-English steps for a path, starting from a folder. */
+function walkSteps(from, path) {
+    var here = folderOf(from) ? folderOf(from).split("/") : [];
+    var parts = path.split("/");
+    var steps = ["Start where the page lives: <code>" + esc(here.length ? here.join("/") + "/" : "the site's top folder") + "</code>"];
+    for (var i = 0; i < parts.length; i++) {
+        var p = parts[i];
+        if (p === "..") {
+            here.pop();
+            steps.push("<code>../</code> goes up to <code>" + esc(here.length ? here.join("/") + "/" : "the site's top folder") + "</code>");
+        } else if (p === "." || p === "") {
+            continue;
+        } else if (i < parts.length - 1) {
+            here.push(p);
+            steps.push("<code>" + esc(p) + "/</code> goes down into <code>" + esc(here.join("/")) + "/</code>");
+        } else {
+            steps.push("<code>" + esc(p) + "</code> is the file");
+        }
+    }
+    return "<ol style='margin:8px 0 0;padding-left:22px'><li>" + steps.join("</li><li>") + "</li></ol>";
+}
+
+/* Draw the folder tree with the two files highlighted. */
+function drawTree(site, from, to) {
+    var rows = [];
+    var shownFolders = {};
+    var files = site.files.slice().sort(function (x, y) {
+        var dx = x.split("/").length, dy = y.split("/").length;
+        var fx = folderOf(x), fy = folderOf(y);
+        if (fx === fy) return x < y ? -1 : 1;
+        if (fx === "") return -1;
+        if (fy === "") return 1;
+        return fx < fy ? -1 : 1;
+    });
+    rows.push("<div class='row folder'>my-site/</div>");
+    files.forEach(function (f) {
+        var parts = f.split("/");
+        for (var d = 1; d < parts.length; d++) {
+            var folder = parts.slice(0, d).join("/");
+            if (!shownFolders[folder]) {
+                shownFolders[folder] = true;
+                rows.push("<div class='row folder'>" + "    ".repeat(d) + esc(parts[d - 1]) + "/</div>");
+            }
+        }
+        var name = esc(parts[parts.length - 1]);
+        var cls = "", tag = "";
+        if (f === from) { cls = "from"; tag = "<span class='tag'>you are here</span>"; }
+        if (f === to) { cls = "to"; tag = "<span class='tag'>link to this</span>"; }
+        rows.push("<div class='row'>" + "    ".repeat(parts.length) +
+            (cls ? "<span class='" + cls + "'>" + name + "</span>" + tag : name) + "</div>");
+    });
+    $("tree").innerHTML = rows.join("");
+}
+
+function codeFor(to, path) {
+    var shown = path === null ? "______" : path;
+    if (/\.css$/.test(to)) return '<link rel="stylesheet" href="' + shown + '">';
+    if (/\.(png|jpg|jpeg|gif|svg)$/.test(to)) return '<img src="' + shown + '" alt="...">';
+    return '<a href="' + shown + '">...</a>';
+}
+
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function newQuestion() {
+    var choice = $("siteSelect").value;
+    var site = choice === "any" ? pick(SITES) : SITES[Number(choice)];
+    var pages = site.files.filter(function (f) { return /\.html$/.test(f); });
+    var from, to, tries = 0;
+    do {
+        from = pick(pages);
+        to = pick(site.files);
+        tries++;
+        /* Prefer questions that need a folder move; easy ones still show up sometimes. */
+    } while ((to === from || (relativePath(from, to).indexOf("/") === -1 && Math.random() < 0.6)) && tries < 50);
+    if (to === from) { to = site.files.filter(function (f) { return f !== from; })[0]; }
+
+    state = { site: site, from: from, to: to, answered: false };
+    $("siteName").textContent = site.name;
+    drawTree(site, from, to);
+    var kind = /\.css$/.test(to) ? "connect the stylesheet" : /\.(png|jpg|jpeg|gif|svg)$/.test(to) ? "show the image" : "link to the page";
+    $("prompt").innerHTML = "You're editing <code>" + esc(from) + "</code>. Fill in the blank to " + kind + " <code>" + esc(to) + "</code>.";
+    $("codeLine").textContent = codeFor(to, null);
+    $("answer").value = "";
+    $("answer").disabled = false;
+    $("checkBtn").disabled = false;
+    $("showBtn").disabled = false;
+    $("feedback").innerHTML = "";
+    $("nextBtn").hidden = true;
+    $("answer").focus();
+}
+
+/* Where a typed path really lands, using the browser's own URL rules. */
+function landsOn(from, typed) {
+    var base = "https://site.test/" + from;
+    var url = new URL(typed, base);
+    return decodeURIComponent(url.pathname.replace(/^\//, ""));
+}
+
+function judge(typed) {
+    var from = state.from, to = state.to, files = state.site.files;
+    var best = relativePath(from, to);
+    typed = typed.trim().replace(/^["']|["']$/g, "");
+
+    if (!typed) return null;
+
+    if (typed.indexOf("\\") !== -1) {
+        return { ok: false, title: "Use forward slashes.",
+            body: "Web paths use <code>/</code>, not <code>\\</code>. Backslashes are how Windows writes folder paths, not how URLs are written." };
+    }
+    if (/^[a-z]:/i.test(typed) || /^file:/i.test(typed) || /^\/Users\//.test(typed)) {
+        return { ok: false, title: "That's a path on your own computer.",
+            body: "It only works on your machine. Once the site is online, visitors don't have your hard drive. Use a path relative to the page." };
+    }
+    if (/^https?:\/\//i.test(typed)) {
+        return { ok: false, title: "That's a full web address.",
+            body: "A full URL is for linking to <em>another</em> site. For your own files, use a relative path so it works wherever the site is hosted." };
+    }
+    if (typed.charAt(0) === "/") {
+        return { ok: false, title: "The leading / starts at the domain, not your site.",
+            body: "On a GitHub Pages project site like <code>tuckermyrick.github.io/bmis235-html-3/</code>, <code>/" + esc(to) + "</code> goes to <code>tuckermyrick.github.io/" + esc(to) + "</code> and misses your folder. Use a relative path." };
+    }
+
+    /* Climbing above the site's top folder: the browser just stops at the
+       domain root, which "works" at the top of a domain but escapes the
+       project folder on a GitHub Pages project site. Count it as wrong. */
+    var depth = folderOf(from) ? folderOf(from).split("/").length : 0;
+    var segs = typed.split(/[?#]/)[0].split("/");
+    for (var s = 0; s < segs.length - 1; s++) {
+        if (segs[s] === "..") { depth--; }
+        else if (segs[s] !== "." && segs[s] !== "") { depth++; }
+        if (depth < 0) {
+            return { ok: false, title: "Too many <code>../</code>: that climbs out of your site's top folder.",
+                body: "<p>It might look fine when the site sits at the top of a domain, but on a project site like <code>tuckermyrick.github.io/bmis235-html-3/</code> it leaves your project and breaks. Climb only as far as you need.</p>" };
+        }
+    }
+
+    var landed = landsOn(from, typed);
+
+    if (landed === to) {
+        var note = typed.replace(/^\.\//, "") === best ? "" :
+            "<p>Also right. The shortest version is <code>" + esc(best) + "</code>.</p>";
+        return { ok: true, title: "Correct.", body: note };
+    }
+    if (landed.toLowerCase() === to.toLowerCase()) {
+        return { ok: false, title: "Right folders, wrong capital letters.",
+            body: "Your Mac might open it, but a web server treats <code>" + esc(landed) + "</code> and <code>" + esc(to) + "</code> as two different files. Match the case exactly." };
+    }
+
+    var exists = files.indexOf(landed) !== -1;
+    var where = landed === "" ? "the site's top folder" : "<code>" + esc(landed) + "</code>";
+    var hint = "";
+    var ups = (typed.match(/\.\.\//g) || []).length;
+    var needUps = (best.match(/\.\.\//g) || []).length;
+    if (/(^|\/)\.\.\.?\.\//.test(typed) || /\.\.\.+/.test(typed)) {
+        hint = "Going up is exactly two dots: <code>../</code>.";
+    } else if (ups < needUps) {
+        hint = "You need to climb out of <code>" + esc(folderOf(from)) + "/</code> first. Each <code>../</code> goes up one folder.";
+    } else if (ups > needUps) {
+        hint = "Too many <code>../</code>. You climbed past the folder you needed.";
+    } else {
+        hint = "Check the folder names on the way down.";
+    }
+    return { ok: false,
+        title: "From <code>" + esc(from) + "</code>, that path lands on " + where + (exists ? "." : ", which doesn't exist (broken link)."),
+        body: "<p>" + hint + "</p>" };
+}
+
+function finish(result, revealed) {
+    state.answered = true;
+    stats.total++;
+    if (result && result.ok && !revealed) {
+        stats.right++;
+        stats.streak++;
+        if (stats.streak > stats.best) { stats.best = stats.streak; saveStats(); }
+    } else {
+        stats.streak = 0;
+    }
+    var best = relativePath(state.from, state.to);
+    var html = "";
+    if (revealed) {
+        html = "<div class='feedback bad'><strong>Answer: <code>" + esc(best) + "</code></strong>" + walkSteps(state.from, best) + "</div>";
+    } else if (result.ok) {
+        html = "<div class='feedback good'><strong>" + result.title + "</strong>" + result.body + walkSteps(state.from, best) + "</div>";
+    } else {
+        html = "<div class='feedback bad'><strong>" + result.title + "</strong>" + result.body +
+            "<p>Answer: <code>" + esc(best) + "</code></p>" + walkSteps(state.from, best) + "</div>";
+    }
+    $("feedback").innerHTML = html;
+    $("codeLine").textContent = codeFor(state.to, best);
+    $("answer").disabled = true;
+    $("checkBtn").disabled = true;
+    $("showBtn").disabled = true;
+    $("nextBtn").hidden = false;
+    $("nextBtn").focus();
+    updateScore();
+}
+
+function updateScore() {
+    $("streak").textContent = stats.streak;
+    $("best").textContent = stats.best;
+    $("right").textContent = stats.right;
+    $("total").textContent = stats.total;
+}
+
+$("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (state.answered) return;
+    var result = judge($("answer").value);
+    if (!result) { $("answer").focus(); return; }
+    finish(result, false);
+});
+$("showBtn").addEventListener("click", function () { if (!state.answered) finish(null, true); });
+$("nextBtn").addEventListener("click", newQuestion);
+$("siteSelect").addEventListener("change", newQuestion);
+
+SITES.forEach(function (s, i) {
+    var o = document.createElement("option");
+    o.value = i;
+    o.textContent = s.name;
+    $("siteSelect").appendChild(o);
+});
+
+updateScore();
+newQuestion();
+</script>
+</body>
+</html>

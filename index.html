@@ -2,153 +2,70 @@
 <!--
   Author: Tucker Myrick
   GU username: gmyrick
-  Course: BMIS 235 - HTML-3
+  Course: BMIS 235 - HTML-4 (Path 2: Full build)
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="author" content="Tucker Myrick">
-<title>Steel, Wind and Solar</title>
-
-<!-- this one line connects the page to the stylesheet -->
+<title>Link Lab</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<!-- ===== MENU ============================================================
-     The menu is four links. Each link wraps an image instead of words.
-     Build it once on this page, check that every link works,
-     then copy the whole <nav> block and paste it over the menu on the
-     other three pages, so every page has the exact same menu.
-     ===================================================================== -->
 <nav>
-    <a href="index.html"><img src="img/home.png" alt="Home"></a>
-    <a href="steel.html"><img src="img/steel.png" alt="Steel"></a>
-    <a href="wind.html"><img src="img/wind.png" alt="Wind"></a>
-    <a href="solar.html"><img src="img/solar.png" alt="Solar"></a>
+    <a href="index.html" aria-current="page">Home</a>
+    <a href="path-drill.html">Path Drill</a>
+    <a href="bug-hunt.html">Bug Hunt</a>
 </nav>
 
-<h1>Steel, Wind and Solar</h1>
-<p>This site is about three things that build and power the modern world: steel, wind and solar. Use the menu above to visit each page.</p>
-<p>I built this site for BMIS 235 at <a href="https://www.gonzaga.edu">Gonzaga</a>. Questions? <a href="mailto:gmyrick@zagmail.gonzaga.edu">Email me</a>.</p>
+<main>
+<h1>Link Lab</h1>
+<p class="lede">Practice drills for getting links and file paths right (HTML-3).</p>
 
-<!-- ===== SHOWCASE ======================================================
-     This box is empty on purpose. In Part 7 you paste an interactive
-     graphic BETWEEN the opening <div> and the closing </div> below.
+<!-- ===== THE PROBLEM ==================================================
+     Written by me, word for word. Not AI.
      ===================================================================== -->
-<div class="showcase">
+<h2>The problem</h2>
+<dl class="problem">
+    <dt>The problem</dt>
+    <dd><span class="todo">TODO (write this yourself): what keeps going wrong for you with links and paths.</span></dd>
+    <dt>How I know it's real</dt>
+    <dd><span class="todo">TODO: evidence, like broken links on your HTML-3 site, a grade, or the same mistake more than once.</span></dd>
+    <dt>What "fixed" looks like</dt>
+    <dd><span class="todo">TODO: a result you can measure, like "10 in a row right on the Path Drill" or "every link works on the first try."</span></dd>
+</dl>
 
-<!-- HTML: three cards, one per page. Each card is a button with a
-     front side (the name) and a back side (a fact). -->
-<div class="hint">Click a card to flip it</div>
-<div class="cards">
-    <button class="card" type="button">
-        <span class="inner">
-            <span class="front">Steel</span>
-            <span class="back">Steel is the most recycled material in the world.</span>
-        </span>
-    </button>
-    <button class="card" type="button">
-        <span class="inner">
-            <span class="front">Wind</span>
-            <span class="back">One spin of a big offshore turbine can power a home for a day.</span>
-        </span>
-    </button>
-    <button class="card" type="button">
-        <span class="inner">
-            <span class="front">Solar</span>
-            <span class="back">The sun sends Earth more energy in an hour than the world uses in a year.</span>
-        </span>
-    </button>
-</div>
+<!-- ===== MY TOOLS ==================================================== -->
+<h2>My tools</h2>
+<ul class="tools">
+    <li>
+        <a href="path-drill.html">Path Drill</a>
+        <p>You see a folder tree, a starting page and a target file, and you type the <code>href</code> or <code>src</code> that connects them. It checks your path the same way a browser does, so I get reps on <code>../</code> and folders until I stop guessing.</p>
+    </li>
+    <li>
+        <a href="bug-hunt.html">Bug Hunt</a>
+        <p>Short snippets of real link code. Each one is either fine or broken in one specific way, and you pick what happens. It drills the mistakes that actually break pages: missing <code>https://</code>, wrong case, <code>src</code> vs <code>href</code>, and paths from inside a folder.</p>
+    </li>
+</ul>
 
-<!-- CSS: lays the cards out in a row, colors the two sides, and turns a
-     card over when it has the "flipped" class. Every rule starts with
-     .showcase so nothing outside this box changes. -->
-<style>
-.showcase {
-    max-width: 600px;
-    margin: 30px auto;
-    text-align: center;
-}
-.showcase .hint {
-    color: #5a6785;
-    font-size: 14px;
-    margin-bottom: 10px;
-}
-.showcase .cards {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    justify-content: center;
-}
-.showcase .card {
-    flex: 1 1 140px;
-    max-width: 190px;
-    height: 150px;
-    padding: 0;
-    border: none;
-    background: none;
-    font-family: inherit;
-    cursor: pointer;
-    perspective: 800px;
-}
-.showcase .inner {
-    display: block;
-    position: relative;
-    width: 100%;
-    height: 100%;
-    transition: transform 0.6s;
-    transform-style: preserve-3d;
-}
-.showcase .card.flipped .inner {
-    transform: rotateY(180deg);
-}
-.showcase .front,
-.showcase .back {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    box-sizing: border-box;
-    padding: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 12px;
-    border: 3px solid #001030;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-}
-.showcase .front {
-    background-color: #002060;
-    color: #ffffff;
-    font-size: 24px;
-    font-weight: bold;
-}
-.showcase .back {
-    background-color: #f2b705;
-    color: #001030;
-    font-size: 15px;
-    line-height: 1.35;
-    transform: rotateY(180deg);
-}
-</style>
+<!-- ===== DID IT WORK? ================================================
+     In my own words.
+     ===================================================================== -->
+<h2>Did it work?</h2>
+<dl class="problem">
+    <dt>How I used it</dt>
+    <dd><span class="todo">TODO: when and how often you drilled, and your scores.</span></dd>
+    <dt>Did it fix the problem? How do I know?</dt>
+    <dd><span class="todo">TODO: compare to what "fixed" looks like above.</span></dd>
+    <dt>Tested by</dt>
+    <dd><span class="todo">TODO: classmate's first name, what they hit, and the one change you made because of it.</span></dd>
+    <dt>What I decided vs what AI built</dt>
+    <dd><span class="todo">TODO: you picked the problem, the topic (links and paths) and the drill style (practice); Claude Code wrote the HTML, CSS and JavaScript. Add how you checked it against class material.</span></dd>
+</dl>
+</main>
 
-<!-- JavaScript: when a card is clicked, add or remove the "flipped"
-     class on that card. The CSS above does the actual turning. -->
-<script>
-document.querySelectorAll(".showcase .card").forEach(function (card) {
-    card.addEventListener("click", function () {
-        card.classList.toggle("flipped");
-    });
-});
-</script>
-
-</div>
-
-<!-- Footer: fill in your name -->
 <footer>Built by Tucker Myrick &middot; BMIS 235</footer>
 
 </body>
