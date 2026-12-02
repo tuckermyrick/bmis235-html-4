@@ -11,44 +11,63 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="author" content="Tucker Myrick">
 <title>Bug Hunt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;800&family=Space+Grotesk:wght@600;700&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<nav>
-    <a href="index.html">Home</a>
-    <a href="path-drill.html">Path Drill</a>
-    <a href="bug-hunt.html" aria-current="page">Bug Hunt</a>
-</nav>
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="index.html"><span class="mark">&lt;/&gt;</span>Link Lab</a>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="path-drill.html">Path Drill</a>
+            <a href="bug-hunt.html" aria-current="page">Bug Hunt</a>
+        </nav>
+    </div>
+</header>
 
-<main>
-<h1>Bug Hunt</h1>
-<p class="lede">Each snippet is either fine or broken in one specific way. Pick what actually happens.</p>
+<section class="hero compact">
+    <div class="hero-inner">
+        <div>
+            <p class="eyebrow">Tool 2 &middot; Quiz</p>
+            <h1>Bug Hunt</h1>
+            <p class="lede">Each snippet is either fine or broken in one specific way. Pick what actually happens.</p>
+        </div>
+    </div>
+</section>
 
-<div class="scorebar" aria-live="polite">
-    <span>Question <strong id="num">1</strong> of <strong id="count">0</strong></span>
-    <span>Score: <strong id="score">0</strong></span>
+<main class="narrow">
+
+<div class="stats" aria-live="polite">
+    <div class="stat"><span class="label">Question</span><strong><span id="num">1</span>/<span id="count">0</span></strong></div>
+    <div class="stat hot"><span class="label">Score</span><strong id="score">0</strong></div>
     <span class="spacer"></span>
     <button class="btn ghost" type="button" id="restartBtn">Start over</button>
 </div>
 
 <section class="card" id="quiz">
-    <p id="setup" style="margin-top:0"></p>
+    <div class="progress" aria-hidden="true"><span id="bar" style="width:0%"></span></div>
+    <p id="setup" class="setup"></p>
     <pre id="code"></pre>
-    <p style="font-weight:bold;margin-bottom:0">What happens?</p>
+    <p class="ask">What happens?</p>
     <div id="choices" class="choices"></div>
     <div id="feedback" aria-live="polite"></div>
-    <div style="margin-top:14px">
-        <button class="btn" type="button" id="nextBtn" hidden>Next &rarr;</button>
+    <div class="next-row">
+        <button class="btn gold" type="button" id="nextBtn" hidden>Next &rarr;</button>
     </div>
 </section>
 
 <section class="card" id="done" hidden>
-    <h2 style="margin-top:0">Done</h2>
-    <p id="final"></p>
+    <p class="site-name">Round complete</p>
+    <div class="done-score" id="final"></div>
     <div id="missedList"></div>
-    <button class="btn" type="button" id="againBtn">Go again (new order)</button>
-    <button class="btn ghost" type="button" id="missedBtn" hidden>Redo only the ones I missed</button>
+    <div class="cta-row" style="margin-top:18px">
+        <button class="btn gold" type="button" id="againBtn">Go again (new order)</button>
+        <button class="btn ghost" type="button" id="missedBtn" hidden>Redo only the ones I missed</button>
+    </div>
 </section>
 </main>
 
@@ -242,6 +261,7 @@ function show() {
     $("num").textContent = pos + 1;
     $("count").textContent = order.length;
     $("score").textContent = score;
+    $("bar").style.width = (pos / order.length * 100) + "%";
     $("setup").innerHTML = q.setup;
     $("code").textContent = q.code;
     $("feedback").innerHTML = "";
@@ -274,6 +294,7 @@ function choose(ci) {
     $("feedback").innerHTML = "<div class='feedback " + (right ? "good" : "bad") + "'><strong>" +
         (right ? "Right." : "Not quite.") + "</strong><p>" + q.why + "</p></div>";
     $("score").textContent = score;
+    $("bar").style.width = ((pos + 1) / order.length * 100) + "%";
     $("nextBtn").textContent = pos + 1 < order.length ? "Next →" : "See results";
     $("nextBtn").hidden = false;
     $("nextBtn").focus();
@@ -282,7 +303,7 @@ function choose(ci) {
 function finish() {
     $("quiz").hidden = true;
     $("done").hidden = false;
-    $("final").innerHTML = "You got <strong>" + score + " of " + order.length + "</strong>.";
+    $("final").innerHTML = score + "<span> / " + order.length + "</span>";
     if (missed.length) {
         $("missedList").innerHTML = "<p>Review these:</p><ul>" + missed.map(function (i) {
             return "<li><code>" + QUESTIONS[i].code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, " ") + "</code></li>";

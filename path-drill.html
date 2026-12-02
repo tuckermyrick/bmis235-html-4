@@ -11,22 +11,67 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="author" content="Tucker Myrick">
 <title>Path Drill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;800&family=Space+Grotesk:wght@600;700&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<nav>
-    <a href="index.html">Home</a>
-    <a href="path-drill.html" aria-current="page">Path Drill</a>
-    <a href="bug-hunt.html">Bug Hunt</a>
-</nav>
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="index.html"><span class="mark">&lt;/&gt;</span>Link Lab</a>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="path-drill.html" aria-current="page">Path Drill</a>
+            <a href="bug-hunt.html">Bug Hunt</a>
+        </nav>
+    </div>
+</header>
 
-<main>
-<h1>Path Drill</h1>
-<p class="lede">Type the path that gets from the <strong>navy</strong> page to the <strong>gold</strong> file.</p>
+<section class="hero compact">
+    <div class="hero-inner">
+        <div>
+            <p class="eyebrow">Tool 1 &middot; Typing drill</p>
+            <h1>Path Drill</h1>
+            <p class="lede">Type the path that gets from the <strong>blue</strong> page to the <strong>gold</strong> file.</p>
+        </div>
+    </div>
+</section>
+
+<main class="narrow">
+
+<div class="stats" aria-live="polite">
+    <div class="stat hot"><span class="label">Streak</span><strong id="streak">0</strong></div>
+    <div class="stat"><span class="label">Best</span><strong id="best">0</strong></div>
+    <div class="stat"><span class="label">Right</span><strong><span id="right">0</span>/<span id="total">0</span></strong></div>
+    <span class="spacer"></span>
+    <label class="select-label">Site
+        <select id="siteSelect">
+            <option value="any">Mix them up</option>
+        </select>
+    </label>
+</div>
+
+<section class="card">
+    <p id="siteName" class="site-name"></p>
+    <div id="tree" class="tree" aria-label="Folder tree"></div>
+    <p id="prompt" class="prompt"></p>
+    <pre id="codeLine"></pre>
+    <form id="form" class="answer-row" autocomplete="off">
+        <input id="answer" type="text" spellcheck="false" autocapitalize="off" aria-label="Your path" placeholder="type the path, e.g. ../img/logo.png">
+        <button class="btn" type="submit" id="checkBtn">Check</button>
+        <button class="btn ghost" type="button" id="showBtn">Show me</button>
+    </form>
+    <div id="feedback" aria-live="polite"></div>
+    <div class="next-row">
+        <button class="btn gold" type="button" id="nextBtn" hidden>Next &rarr;</button>
+    </div>
+</section>
 
 <details class="cheat card">
     <summary>Path rules (open if you're stuck)</summary>
+    <div class="table-wrap">
     <table>
         <tr><td><code>wind.html</code></td><td>A file in the <em>same folder</em> as the page you're on.</td></tr>
         <tr><td><code>img/wind.png</code></td><td>Go <em>down</em> into the <code>img</code> folder, then the file.</td></tr>
@@ -35,35 +80,8 @@
         <tr><td><code>/img/wind.png</code></td><td>A leading <code>/</code> starts at the <em>domain's</em> root, not your site's folder. It breaks on GitHub Pages project sites like <code>tuckermyrick.github.io/bmis235-html-3/</code>, so stick with relative paths.</td></tr>
         <tr><td>Case</td><td><code>Wind.png</code> and <code>wind.png</code> are different files on a web server, even if your Mac opens either one.</td></tr>
     </table>
-</details>
-
-<div class="scorebar" aria-live="polite">
-    <span>Streak: <strong id="streak">0</strong></span>
-    <span>Best: <strong id="best">0</strong></span>
-    <span>Right: <strong id="right">0</strong> / <strong id="total">0</strong></span>
-    <span class="spacer"></span>
-    <label>Site:
-        <select id="siteSelect">
-            <option value="any">Mix them up</option>
-        </select>
-    </label>
-</div>
-
-<section class="card">
-    <div id="siteName" class="lede" style="font-size:15px;margin-bottom:8px"></div>
-    <div id="tree" class="tree" aria-label="Folder tree"></div>
-    <p id="prompt" style="font-size:18px;margin:14px 0 0"></p>
-    <pre id="codeLine"></pre>
-    <form id="form" class="answer-row" autocomplete="off">
-        <input id="answer" type="text" spellcheck="false" autocapitalize="off" aria-label="Your path" placeholder="type the path, e.g. ../img/logo.png">
-        <button class="btn" type="submit" id="checkBtn">Check</button>
-        <button class="btn ghost" type="button" id="showBtn">Show me</button>
-    </form>
-    <div id="feedback" aria-live="polite"></div>
-    <div style="margin-top:14px">
-        <button class="btn" type="button" id="nextBtn" hidden>Next &rarr;</button>
     </div>
-</section>
+</details>
 </main>
 
 <footer>Built by Tucker Myrick &middot; BMIS 235</footer>
@@ -149,33 +167,38 @@ function walkSteps(from, path) {
 
 /* Draw the folder tree with the two files highlighted. */
 function drawTree(site, from, to) {
-    var rows = [];
-    var shownFolders = {};
-    var files = site.files.slice().sort(function (x, y) {
-        var dx = x.split("/").length, dy = y.split("/").length;
-        var fx = folderOf(x), fy = folderOf(y);
-        if (fx === fy) return x < y ? -1 : 1;
-        if (fx === "") return -1;
-        if (fy === "") return 1;
-        return fx < fy ? -1 : 1;
-    });
-    rows.push("<div class='row folder'>my-site/</div>");
-    files.forEach(function (f) {
-        var parts = f.split("/");
-        for (var d = 1; d < parts.length; d++) {
-            var folder = parts.slice(0, d).join("/");
-            if (!shownFolders[folder]) {
-                shownFolders[folder] = true;
-                rows.push("<div class='row folder'>" + "    ".repeat(d) + esc(parts[d - 1]) + "/</div>");
-            }
+    /* turn the flat file list into nested folders */
+    var root = { folders: {}, files: [] };
+    site.files.forEach(function (f) {
+        var parts = f.split("/"), node = root;
+        for (var i = 0; i < parts.length - 1; i++) {
+            node.folders[parts[i]] = node.folders[parts[i]] || { folders: {}, files: [] };
+            node = node.folders[parts[i]];
         }
-        var name = esc(parts[parts.length - 1]);
-        var cls = "", tag = "";
-        if (f === from) { cls = "from"; tag = "<span class='tag'>you are here</span>"; }
-        if (f === to) { cls = "to"; tag = "<span class='tag'>link to this</span>"; }
-        rows.push("<div class='row'>" + "    ".repeat(parts.length) +
-            (cls ? "<span class='" + cls + "'>" + name + "</span>" + tag : name) + "</div>");
+        node.files.push({ name: parts[parts.length - 1], path: f });
     });
+
+    var rows = ["<div class='row'><span class='folder'>my-site/</span></div>"];
+    function walk(node, prefix) {
+        /* files first, then folders, each alphabetical */
+        var items = node.files.slice().sort(function (a, b) { return a.name < b.name ? -1 : 1; })
+            .map(function (f) { return { file: f }; })
+            .concat(Object.keys(node.folders).sort().map(function (k) { return { name: k, node: node.folders[k] }; }));
+        items.forEach(function (item, i) {
+            var last = i === items.length - 1;
+            var branch = "<span class='branch'>" + prefix + (last ? "└── " : "├── ") + "</span>";
+            if (item.file) {
+                var f = item.file, label = esc(f.name);
+                if (f.path === from) label = "<span class='from'>" + label + "</span><span class='tag from-tag'>you are here</span>";
+                else if (f.path === to) label = "<span class='to'>" + label + "</span><span class='tag to-tag'>link to this</span>";
+                rows.push("<div class='row'>" + branch + label + "</div>");
+            } else {
+                rows.push("<div class='row'>" + branch + "<span class='folder'>" + esc(item.name) + "/</span></div>");
+                walk(item.node, prefix + (last ? "    " : "│   "));
+            }
+        });
+    }
+    walk(root, "");
     $("tree").innerHTML = rows.join("");
 }
 

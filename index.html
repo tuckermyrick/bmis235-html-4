@@ -9,64 +9,126 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="author" content="Tucker Myrick">
+<meta name="description" content="Practice drills for getting HTML links and file paths right.">
 <title>Link Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;800&family=Space+Grotesk:wght@600;700&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<nav>
-    <a href="index.html" aria-current="page">Home</a>
-    <a href="path-drill.html">Path Drill</a>
-    <a href="bug-hunt.html">Bug Hunt</a>
-</nav>
+<header class="site-header">
+    <div class="header-inner">
+        <a class="brand" href="index.html"><span class="mark">&lt;/&gt;</span>Link Lab</a>
+        <nav>
+            <a href="index.html" aria-current="page">Home</a>
+            <a href="path-drill.html">Path Drill</a>
+            <a href="bug-hunt.html">Bug Hunt</a>
+        </nav>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="hero-inner">
+        <div>
+            <p class="eyebrow">BMIS 235 &middot; HTML-4 &middot; Path 2</p>
+            <h1>Links that land <em>where you meant</em> them to.</h1>
+            <p class="lede">Practice drills for <strong>a href</strong>, <strong>img src</strong> and file paths, built from the HTML-3 lesson.</p>
+            <div class="cta-row">
+                <a class="btn gold" href="path-drill.html">Start the Path Drill &rarr;</a>
+                <a class="btn light-ghost" href="bug-hunt.html">Try Bug Hunt</a>
+            </div>
+        </div>
+
+        <!-- A path, taken apart piece by piece -->
+        <div class="anatomy" aria-label="How a relative path is read">
+            <div class="file">Editing <b>pages/about.html</b></div>
+            <div class="code"><span class="q">&lt;img src="</span><span class="seg up">../</span><span class="seg dir">img/</span><span class="seg fname">logo.png</span><span class="q">"&gt;</span></div>
+            <ul class="legend">
+                <li><code class="seg up">../</code><span>Go up out of <code>pages/</code> to the site's top folder</span></li>
+                <li><code class="seg dir">img/</code><span>Go down into the <code>img</code> folder</span></li>
+                <li><code class="seg fname">logo.png</code><span>The file, spelled with exactly the same capital letters</span></li>
+            </ul>
+        </div>
+    </div>
+</section>
 
 <main>
-<h1>Link Lab</h1>
-<p class="lede">Practice drills for getting links and file paths right (HTML-3).</p>
 
 <!-- ===== THE PROBLEM ==================================================
      Written by me, word for word. Not AI.
      ===================================================================== -->
-<h2>The problem</h2>
-<dl class="problem">
-    <dt>The problem</dt>
-    <dd>I have difficulty manually setting up links and paths, and oftentimes they don't load to the proper areas.</dd>
-    <dt>How I know it's real</dt>
-    <dd>It took me a really long time to get the a href links to work on HTML-3.</dd>
-    <dt>What "fixed" looks like</dt>
-    <dd>Every link works on the first try.</dd>
-</dl>
+<section class="block">
+    <div class="section-head">
+        <p class="eyebrow">Why I built this</p>
+        <h2>The problem</h2>
+    </div>
+    <dl class="problem-grid">
+        <div>
+            <dt><span class="num">01</span>The problem</dt>
+            <dd>I have difficulty manually setting up links and paths, and oftentimes they don't load to the proper areas.</dd>
+        </div>
+        <div>
+            <dt><span class="num">02</span>How I know it's real</dt>
+            <dd>It took me a really long time to get the a href links to work on HTML-3.</dd>
+        </div>
+        <div class="fixed">
+            <dt><span class="num">03</span>What "fixed" looks like</dt>
+            <dd>Every link works on the first try.</dd>
+        </div>
+    </dl>
+</section>
 
 <!-- ===== MY TOOLS ==================================================== -->
-<h2>My tools</h2>
-<ul class="tools">
-    <li>
-        <a href="path-drill.html">Path Drill</a>
-        <p>You see a folder tree, a starting page and a target file, and you type the <code>href</code> or <code>src</code> that connects them. It checks your path the same way a browser does, so I get reps on <code>../</code> and folders until I stop guessing.</p>
-    </li>
-    <li>
-        <a href="bug-hunt.html">Bug Hunt</a>
-        <p>Short snippets of real link code. Each one is either fine or broken in one specific way, and you pick what happens. It drills the mistakes that actually break pages: missing <code>https://</code>, wrong case, <code>src</code> vs <code>href</code>, and paths from inside a folder.</p>
-    </li>
-</ul>
+<section class="block">
+    <div class="section-head">
+        <p class="eyebrow">Practice</p>
+        <h2>My tools</h2>
+    </div>
+    <div class="tool-grid">
+        <a class="tool" href="path-drill.html">
+            <span class="icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M8 13h6m-2-2 2 2-2 2"/></svg>
+            </span>
+            <span class="tag">Tool 1 &middot; Typing drill</span>
+            <h3>Path Drill</h3>
+            <p>You see a folder tree, a starting page and a target file, and you type the <code>href</code> or <code>src</code> that connects them. It checks your path the same way a browser does, so I get reps on <code>../</code> and folders until I stop guessing.</p>
+            <span class="go">Start drilling <span>&rarr;</span></span>
+        </a>
+        <a class="tool" href="bug-hunt.html">
+            <span class="icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="6" width="8" height="14" rx="4"/><path d="M9.5 6.5 8 4m6.5 2.5L16 4M8 11H4m16 0h-4M8 16H5m14 0h-3M12 10v10"/></svg>
+            </span>
+            <span class="tag">Tool 2 &middot; Quiz</span>
+            <h3>Bug Hunt</h3>
+            <p>Short snippets of real link code. Each one is either fine or broken in one specific way, and you pick what happens. It drills the mistakes that actually break pages: missing <code>https://</code>, wrong case, <code>src</code> vs <code>href</code>, and paths from inside a folder.</p>
+            <span class="go">Start hunting <span>&rarr;</span></span>
+        </a>
+    </div>
+</section>
 
 <!-- ===== DID IT WORK? ================================================
      In my own words.
+     Hidden until it's filled in: delete the word "hidden" below to show it.
      ===================================================================== -->
-<!-- Hidden until it's filled in: delete the word "hidden" below to show it. -->
-<section hidden>
-<h2>Did it work?</h2>
-<dl class="problem">
-    <dt>How I used it</dt>
-    <dd><span class="todo">TODO: when and how often you drilled, and your scores.</span></dd>
-    <dt>Did it fix the problem? How do I know?</dt>
-    <dd><span class="todo">TODO: compare to what "fixed" looks like above.</span></dd>
-    <dt>Tested by</dt>
-    <dd><span class="todo">TODO: classmate's first name, what they hit, and the one change you made because of it.</span></dd>
-    <dt>What I decided vs what AI built</dt>
-    <dd><span class="todo">TODO: you picked the problem, the topic (links and paths) and the drill style (practice); Claude Code wrote the HTML, CSS and JavaScript. Add how you checked it against class material.</span></dd>
-</dl>
+<section class="block" hidden>
+    <div class="section-head">
+        <p class="eyebrow">Results</p>
+        <h2>Did it work?</h2>
+    </div>
+    <dl class="worked">
+        <dt>How I used it</dt>
+        <dd><span class="todo">TODO: when and how often you drilled, and your scores.</span></dd>
+        <dt>Did it fix the problem? How do I know?</dt>
+        <dd><span class="todo">TODO: compare to what "fixed" looks like above.</span></dd>
+        <dt>Tested by</dt>
+        <dd><span class="todo">TODO: classmate's first name, what they hit, and the one change you made because of it.</span></dd>
+        <dt>What I decided vs what AI built</dt>
+        <dd><span class="todo">TODO: you picked the problem, the topic (links and paths) and the drill style (practice); Claude Code wrote the HTML, CSS and JavaScript. Add how you checked it against class material.</span></dd>
+    </dl>
 </section>
+
 </main>
 
 <footer>Built by Tucker Myrick &middot; BMIS 235</footer>
